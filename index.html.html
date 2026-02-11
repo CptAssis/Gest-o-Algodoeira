@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Manutenção - Algodoeira</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 24px;
+            padding: 48px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo svg {
+            width: 64px;
+            height: 64px;
+            color: #3b82f6;
+            margin-bottom: 16px;
+        }
+
+        .login-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .login-logo p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .login-footer button {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #60a5fa;
+            margin-bottom: 16px;
+        }
+
+        /* App Styles */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #151b2e 0%, #0d1121 100%);
+            border-right: 1px solid rgba(59, 130, 246, 0.1);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 24px 24px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.3;
+        }
+
+        .logo svg {
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            padding: 12px 24px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .user-name {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: #64748b;
+            padding: 3px 8px;
+            background: rgba(59, 130, 246, 0.15);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            width: calc(100% - 48px);
+            margin: 0 24px 16px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .sync-status {
+            padding: 8px 24px;
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .sync-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 0 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: left;
+            width: 100%;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #f1f5f9;
+            letter-spacing: -0.5px;
+        }
+
+        .dashboard {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            border-color: currentColor;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card.blue { color: #3b82f6; }
+        .stat-card.green { color: #10b981; }
+        .stat-card.orange { color: #f59e0b; }
+        .stat-card.red { color: #ef4444; }
+        .stat-card.purple { color: #8b5cf6; }
+        .stat-card.yellow { color: #eab308; }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            background: currentColor;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            opacity: 0.9;
+            flex-shrink: 0;
+            font-size: 24px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .recent-section {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .recent-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .content-view {
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.1);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            margin-right: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(148, 163, 184, 0.15);
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        .filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 16px;
+            color: #64748b;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .filters select {
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 180px;
+        }
+
+        .filters select:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .table-container {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .badge-preventiva { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-corretiva { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .badge-preditiva { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .badge-baixa { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+        .badge-média { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+        .badge-alta { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .badge-urgente { background: rgba(220, 38, 38, 0.3); color: #fca5a5; }
+        .badge-status-operacional { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-status-manutenção { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .badge-status-parado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .badge-status-agendada { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .badge-status-em-andamento { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .badge-status-concluída { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-status-cancelada { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+        .badge-alert { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-busy { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 4px;
+        }
+
+        .btn-icon:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+        }
+
+        .btn-icon.btn-danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 32px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+        }
+
+        .modal form {
+            padding: 24px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .report-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .report-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #94a3b8;
+        }
+
+        .report-stat {
+            text-align: center;
+        }
+
+        .big-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+
+        .stat-description {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .report-section {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .report-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .chart-placeholder {
+            display: flex;
+            gap: 16px;
+            height: 200px;
+            align-items: flex-end;
+            padding: 20px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: translateY(-4px);
+        }
+
+        .export-section {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .export-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state svg {
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .user-info, .btn-logout {
+                display: none;
+            }
+
+            .sync-status {
+                padding: 8px 12px;
+            }
+
+            .sync-status span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                padding: 20px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .view-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.4);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        // Sistema com Autenticação
+        class SistemaManutencao {
+            constructor() {
+                this.state = {
+                    isAuthenticated: false,
+                    currentUser: null,
+                    showRegister: false,
+                    activeTab: 'dashboard',
+                    equipamentos: [],
+                    ordensServico: [],
+                    pecas: [],
+                    tecnicos: [],
+                    showModal: false,
+                    modalType: '',
+                    editingItem: null,
+                    searchTerm: '',
+                    filterStatus: 'todos',
+                    isLoading: false,
+                    errorMessage: '',
+                    successMessage: ''
+                };
+                
+                this.usuarios = this.carregarUsuarios();
+                this.checkAuth();
+                this.init();
+            }
+
+            // Autenticação
+            carregarUsuarios() {
+                const users = localStorage.getItem('usuarios');
+                if (users) {
+                    return JSON.parse(users);
+                }
+                // Usuário padrão
+                const defaultUsers = [
+                    { 
+                        id: 1, 
+                        usuario: 'admin', 
+                        senha: 'admin123', 
+                        nome: 'Administrador',
+                        nivel: 'Gestor'
+                    }
+                ];
+                localStorage.setItem('usuarios', JSON.stringify(defaultUsers));
+                return defaultUsers;
+            }
+
+            salvarUsuarios() {
+                localStorage.setItem('usuarios', JSON.stringify(this.usuarios));
+            }
+
+            login(usuario, senha) {
+                const user = this.usuarios.find(u => u.usuario === usuario && u.senha === senha);
+                if (user) {
+                    this.state.currentUser = user;
+                    this.state.isAuthenticated = true;
+                    this.state.errorMessage = '';
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    this.carregarDados();
+                    this.render();
+                } else {
+                    this.state.errorMessage = 'Usuário ou senha incorretos!';
+                    this.render();
+                }
+            }
+
+            register(usuario, senha, nome, nivel) {
+                // Verificar se usuário já existe
+                if (this.usuarios.find(u => u.usuario === usuario)) {
+                    this.state.errorMessage = 'Este usuário já existe!';
+                    this.render();
+                    return;
+                }
+
+                const novoUsuario = {
+                    id: Date.now(),
+                    usuario,
+                    senha,
+                    nome,
+                    nivel
+                };
+
+                this.usuarios.push(novoUsuario);
+                this.salvarUsuarios();
+                this.state.successMessage = 'Usuário criado com sucesso! Faça login.';
+                this.state.showRegister = false;
+                this.render();
+            }
+
+            logout() {
+                this.state.isAuthenticated = false;
+                this.state.currentUser = null;
+                localStorage.removeItem('currentUser');
+                this.render();
+            }
+
+            checkAuth() {
+                const user = localStorage.getItem('currentUser');
+                if (user) {
+                    this.state.currentUser = JSON.parse(user);
+                    this.state.isAuthenticated = true;
+                }
+            }
+
+            async init() {
+                if (this.state.isAuthenticated) {
+                    await this.carregarDados();
+                    setInterval(() => this.carregarDados(), 5000);
+                }
+                this.render();
+            }
+
+            async carregarDados() {
+                try {
+                    const equipamentosData = await this.getStorage('equipamentos');
+                    const ordensData = await this.getStorage('ordensServico');
+                    const pecasData = await this.getStorage('pecas');
+                    const tecnicosData = await this.getStorage('tecnicos');
+
+                    this.state.equipamentos = equipamentosData ? JSON.parse(equipamentosData) : [];
+                    this.state.ordensServico = ordensData ? JSON.parse(ordensData) : [];
+                    this.state.pecas = pecasData ? JSON.parse(pecasData) : [];
+                    this.state.tecnicos = tecnicosData ? JSON.parse(tecnicosData) : [];
+
+                    if (this.state.equipamentos.length === 0) {
+                        await this.criarDadosExemplo();
+                    }
+
+                    this.state.isLoading = false;
+                    this.render();
+                } catch (error) {
+                    console.error('Erro ao carregar dados:', error);
+                    this.carregarDadosLocal();
+                }
+            }
+
+            async getStorage(key) {
+                try {
+                    if (window.storage) {
+                        const result = await window.storage.get(key, true);
+                        return result ? result.value : null;
+                    }
+                } catch (error) {
+                    return null;
+                }
+                return localStorage.getItem(key);
+            }
+
+            async setStorage(key, value) {
+                try {
+                    if (window.storage) {
+                        await window.storage.set(key, value, true);
+                    }
+                } catch (error) {
+                    console.error('Erro ao salvar:', error);
+                }
+                localStorage.setItem(key, value);
+            }
+
+            carregarDadosLocal() {
+                const savedData = localStorage.getItem('sistemaManutencao');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    this.state.equipamentos = data.equipamentos || [];
+                    this.state.ordensServico = data.ordensServico || [];
+                    this.state.pecas = data.pecas || [];
+                    this.state.tecnicos = data.tecnicos || [];
+                } else {
+                    this.criarDadosExemploLocal();
+                }
+                this.state.isLoading = false;
+                this.render();
+            }
+
+            async criarDadosExemplo() {
+                const equipamentos = [
+                    { id: 1, nome: 'Descaroçadeira 01', tipo: 'Descaroçadeira', setor: 'Beneficiamento', status: 'Operacional', ultimaManutencao: '2025-01-15' },
+                    { id: 2, nome: 'Prensa Hidráulica 01', tipo: 'Prensa', setor: 'Enfardamento', status: 'Manutenção', ultimaManutencao: '2025-02-01' },
+                    { id: 3, nome: 'Limpador de Algodão 01', tipo: 'Limpador', setor: 'Limpeza', status: 'Operacional', ultimaManutencao: '2025-01-20' },
+                    { id: 4, nome: 'Secador Rotativo 01', tipo: 'Secador', setor: 'Secagem', status: 'Operacional', ultimaManutencao: '2025-01-10' }
+                ];
+
+                const tecnicos = [
+                    { id: 1, nome: 'João Silva', especialidade: 'Mecânica', telefone: '(65) 99999-1111', status: 'Disponível' },
+                    { id: 2, nome: 'Maria Santos', especialidade: 'Elétrica', telefone: '(65) 99999-2222', status: 'Em Serviço' },
+                    { id: 3, nome: 'Carlos Oliveira', especialidade: 'Hidráulica', telefone: '(65) 99999-3333', status: 'Disponível' }
+                ];
+
+                const pecas = [
+                    { id: 1, nome: 'Rolamento SKF 6205', quantidade: 15, minimo: 5, categoria: 'Rolamentos', localizacao: 'Prateleira A1' },
+                    { id: 2, nome: 'Correia Transportadora', quantidade: 3, minimo: 2, categoria: 'Correias', localizacao: 'Prateleira B2' },
+                    { id: 3, nome: 'Filtro de Ar', quantidade: 8, minimo: 10, categoria: 'Filtros', localizacao: 'Prateleira C1' },
+                    { id: 4, nome: 'Óleo Hidráulico ISO 68', quantidade: 25, minimo: 15, categoria: 'Lubrificantes', localizacao: 'Almoxarifado' }
+                ];
+
+                const ordens = [
+                    { 
+                        id: 1, 
+                        numero: 'OS-2025-001', 
+                        equipamento: 'Prensa Hidráulica 01', 
+                        tipo: 'Corretiva', 
+                        prioridade: 'Alta', 
+                        status: 'Em Andamento',
+                        tecnico: 'Carlos Oliveira',
+                        dataAbertura: '2025-02-08',
+                        previsaoConclusao: '2025-02-10',
+                        descricao: 'Vazamento de óleo no sistema hidráulico',
+                        pecasUtilizadas: ['Óleo Hidráulico ISO 68']
+                    },
+                    { 
+                        id: 2, 
+                        numero: 'OS-2025-002', 
+                        equipamento: 'Descaroçadeira 01', 
+                        tipo: 'Preventiva', 
+                        prioridade: 'Média', 
+                        status: 'Agendada',
+                        tecnico: 'João Silva',
+                        dataAbertura: '2025-02-09',
+                        previsaoConclusao: '2025-02-15',
+                        descricao: 'Manutenção preventiva mensal - lubrificação e inspeção',
+                        pecasUtilizadas: []
+                    }
+                ];
+
+                await this.setStorage('equipamentos', JSON.stringify(equipamentos));
+                await this.setStorage('ordensServico', JSON.stringify(ordens));
+                await this.setStorage('pecas', JSON.stringify(pecas));
+                await this.setStorage('tecnicos', JSON.stringify(tecnicos));
+
+                this.state.equipamentos = equipamentos;
+                this.state.ordensServico = ordens;
+                this.state.pecas = pecas;
+                this.state.tecnicos = tecnicos;
+            }
+
+            criarDadosExemploLocal() {
+                this.criarDadosExemplo();
+                this.salvarDadosLocal();
+            }
+
+            salvarDadosLocal() {
+                const data = {
+                    equipamentos: this.state.equipamentos,
+                    ordensServico: this.state.ordensServico,
+                    pecas: this.state.pecas,
+                    tecnicos: this.state.tecnicos
+                };
+                localStorage.setItem('sistemaManutencao', JSON.stringify(data));
+            }
+
+            async salvarDados() {
+                await this.setStorage('equipamentos', JSON.stringify(this.state.equipamentos));
+                await this.setStorage('ordensServico', JSON.stringify(this.state.ordensServico));
+                await this.setStorage('pecas', JSON.stringify(this.state.pecas));
+                await this.setStorage('tecnicos', JSON.stringify(this.state.tecnicos));
+                this.salvarDadosLocal();
+            }
+
+            // CRUD (mantém mesmo código anterior)
+            async adicionarEquipamento(equip) {
+                const novoEquip = { ...equip, id: Date.now() };
+                this.state.equipamentos.push(novoEquip);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async editarEquipamento(equip) {
+                this.state.equipamentos = this.state.equipamentos.map(e => e.id === equip.id ? equip : e);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async excluirEquipamento(id) {
+                if (confirm('Deseja realmente excluir este equipamento?')) {
+                    this.state.equipamentos = this.state.equipamentos.filter(e => e.id !== id);
+                    await this.salvarDados();
+                    this.render();
+                }
+            }
+
+            async adicionarOrdemServico(os) {
+                if (!os.numero) {
+                    os.numero = `OS-${new Date().getFullYear()}-${String(this.state.ordensServico.length + 1).padStart(3, '0')}`;
+                }
+                const novaOS = { ...os, id: Date.now() };
+                this.state.ordensServico.push(novaOS);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async editarOrdemServico(os) {
+                this.state.ordensServico = this.state.ordensServico.map(o => o.id === os.id ? os : o);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async excluirOrdemServico(id) {
+                if (confirm('Deseja realmente excluir esta ordem de serviço?')) {
+                    this.state.ordensServico = this.state.ordensServico.filter(o => o.id !== id);
+                    await this.salvarDados();
+                    this.render();
+                }
+            }
+
+            imprimirOS(os) {
+                const printWindow = window.open('', '', 'height=600,width=800');
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Ordem de Serviço ${os.numero}</title>
+                            <style>
+                                body { font-family: Arial, sans-serif; padding: 20px; }
+                                .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+                                .info { margin: 10px 0; }
+                                .label { font-weight: bold; }
+                                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                                th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                                th { background-color: #f2f2f2; }
+                                .assinatura { margin-top: 60px; border-top: 1px solid #000; width: 300px; text-align: center; padding-top: 5px; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="header">
+                                <h1>ORDEM DE SERVIÇO</h1>
+                                <h2>${os.numero}</h2>
+                            </div>
+                            <div class="info"><span class="label">Equipamento:</span> ${os.equipamento}</div>
+                            <div class="info"><span class="label">Tipo de Manutenção:</span> ${os.tipo}</div>
+                            <div class="info"><span class="label">Prioridade:</span> ${os.prioridade}</div>
+                            <div class="info"><span class="label">Status:</span> ${os.status}</div>
+                            <div class="info"><span class="label">Técnico Responsável:</span> ${os.tecnico}</div>
+                            <div class="info"><span class="label">Data de Abertura:</span> ${new Date(os.dataAbertura).toLocaleDateString('pt-BR')}</div>
+                            <div class="info"><span class="label">Previsão de Conclusão:</span> ${new Date(os.previsaoConclusao).toLocaleDateString('pt-BR')}</div>
+                            <div class="info"><span class="label">Descrição:</span> ${os.descricao}</div>
+                            ${os.pecasUtilizadas && os.pecasUtilizadas.length > 0 ? `
+                                <table>
+                                    <tr><th>Peças Utilizadas</th></tr>
+                                    ${os.pecasUtilizadas.map(p => `<tr><td>${p}</td></tr>`).join('')}
+                                </table>
+                            ` : ''}
+                            <div style="margin-top: 40px;">
+                                <div class="assinatura">
+                                    <div>Técnico Responsável</div>
+                                </div>
+                                <div class="assinatura" style="float: right;">
+                                    <div>Supervisor</div>
+                                </div>
+                            </div>
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            }
+
+            async adicionarPeca(peca) {
+                const novaPeca = { ...peca, id: Date.now() };
+                this.state.pecas.push(novaPeca);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async editarPeca(peca) {
+                this.state.pecas = this.state.pecas.map(p => p.id === peca.id ? peca : p);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async excluirPeca(id) {
+                if (confirm('Deseja realmente excluir esta peça?')) {
+                    this.state.pecas = this.state.pecas.filter(p => p.id !== id);
+                    await this.salvarDados();
+                    this.render();
+                }
+            }
+
+            async adicionarTecnico(tec) {
+                const novoTec = { ...tec, id: Date.now() };
+                this.state.tecnicos.push(novoTec);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async editarTecnico(tec) {
+                this.state.tecnicos = this.state.tecnicos.map(t => t.id === tec.id ? tec : t);
+                await this.salvarDados();
+                this.fecharModal();
+                this.render();
+            }
+
+            async excluirTecnico(id) {
+                if (confirm('Deseja realmente excluir este técnico?')) {
+                    this.state.tecnicos = this.state.tecnicos.filter(t => t.id !== id);
+                    await this.salvarDados();
+                    this.render();
+                }
+            }
+
+            abrirModal(tipo, item = null) {
+                this.state.showModal = true;
+                this.state.modalType = tipo;
+                this.state.editingItem = item;
+                this.render();
+            }
+
+            fecharModal() {
+                this.state.showModal = false;
+                this.state.modalType = '';
+                this.state.editingItem = null;
+                this.render();
+            }
+
+            mudarTab(tab) {
+                this.state.activeTab = tab;
+                this.state.searchTerm = '';
+                this.state.filterStatus = 'todos';
+                this.render();
+            }
+
+            get stats() {
+                return {
+                    totalEquipamentos: this.state.equipamentos.length,
+                    equipamentosOperacionais: this.state.equipamentos.filter(e => e.status === 'Operacional').length,
+                    equipamentosManutencao: this.state.equipamentos.filter(e => e.status === 'Manutenção').length,
+                    ordensAbertas: this.state.ordensServico.filter(o => o.status !== 'Concluída').length,
+                    ordensAlta: this.state.ordensServico.filter(o => o.prioridade === 'Alta' && o.status !== 'Concluída').length,
+                    pecasBaixoEstoque: this.state.pecas.filter(p => p.quantidade < p.minimo).length
+                };
+            }
+
+            icon(name) {
+                const icons = {
+                    activity: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+                    lock: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+                    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+                    barChart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>',
+                    settings: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m8.66-13.66l-4.25 4.25m-8.48 8.48L3.68 22.32M23 12h-6m-6 0H1m20.66 8.66l-4.25-4.25m-8.48-8.48L3.68 1.68"></path></svg>',
+                    fileText: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>',
+                    package: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
+                    users: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+                    trendingUp: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+                    wrench: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
+                    checkCircle: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+                    alertCircle: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+                    plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+                    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>',
+                    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>',
+                    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+                    printer: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>',
+                    download: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+                    logOut: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>'
+                };
+                return icons[name] || '';
+            }
+
+            // Renderização Login/Register
+            renderLogin() {
+                return `
+                    <div class="login-container">
+                        <div class="login-box">
+                            <div class="login-logo">
+                                ${this.icon('activity')}
+                                <h1>Sistema de Manutenção</h1>
+                                <p>Algodoeira - Gestão Completa</p>
+                            </div>
+
+                            ${this.state.errorMessage ? `<div class="error-message">${this.state.errorMessage}</div>` : ''}
+                            ${this.state.successMessage ? `<div class="success-message">${this.state.successMessage}</div>` : ''}
+
+                            ${!this.state.showRegister ? `
+                                <form onsubmit="app.handleLogin(event)">
+                                    <div class="form-group">
+                                        <label>Usuário</label>
+                                        <input type="text" id="usuario" required autocomplete="username" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Senha</label>
+                                        <input type="password" id="senha" required autocomplete="current-password" />
+                                    </div>
+                                    <button type="submit" class="btn-login">
+                                        ${this.icon('lock')} Entrar no Sistema
+                                    </button>
+                                </form>
+                                <div class="login-footer">
+                                    <p style="color: #64748b; margin-bottom: 12px;">Ainda não tem acesso?</p>
+                                    <button onclick="app.toggleRegister()">Criar Nova Conta</button>
+                                </div>
+                                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(148, 163, 184, 0.1);">
+                                    <div class="user-badge">
+                                        ${this.icon('user')}
+                                        <div>
+                                            <strong>Login padrão:</strong> admin<br>
+                                            <strong>Senha:</strong> admin123
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <form onsubmit="app.handleRegister(event)">
+                                    <div class="form-group">
+                                        <label>Nome Completo</label>
+                                        <input type="text" id="nome" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Usuário (login)</label>
+                                        <input type="text" id="usuario" required autocomplete="username" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Senha</label>
+                                        <input type="password" id="senha" required autocomplete="new-password" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Nível de Acesso</label>
+                                        <select id="nivel" required>
+                                            <option value="Gestor">Gestor (acesso total)</option>
+                                            <option value="Técnico">Técnico (visualização e edição)</option>
+                                            <option value="Visualizador">Visualizador (apenas leitura)</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn-login">
+                                        ${this.icon('user')} Criar Conta
+                                    </button>
+                                </form>
+                                <div class="login-footer">
+                                    <button onclick="app.toggleRegister()">Voltar para Login</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            toggleRegister() {
+                this.state.showRegister = !this.state.showRegister;
+                this.state.errorMessage = '';
+                this.state.successMessage = '';
+                this.render();
+            }
+
+            handleLogin(e) {
+                e.preventDefault();
+                const usuario = document.getElementById('usuario').value;
+                const senha = document.getElementById('senha').value;
+                this.login(usuario, senha);
+            }
+
+            handleRegister(e) {
+                e.preventDefault();
+                const usuario = document.getElementById('usuario').value;
+                const senha = document.getElementById('senha').value;
+                const nome = document.getElementById('nome').value;
+                const nivel = document.getElementById('nivel').value;
+                this.register(usuario, senha, nome, nivel);
+            }
+
+            // Renderização Dashboard (simplificada - usar mesmo código anterior)
+            renderDashboard() {
+                const stats = this.stats;
+                const recentOrdens = this.state.ordensServico.slice(0, 5);
+
+                return `
+                    <div class="dashboard">
+                        <h1 class="page-title">Dashboard - Visão Geral</h1>
+                        
+                        <div class="cards-grid">
+                            <div class="stat-card blue">
+                                <div class="stat-icon">${this.icon('activity')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.totalEquipamentos}</div>
+                                    <div class="stat-label">Total de Equipamentos</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card green">
+                                <div class="stat-icon">${this.icon('checkCircle')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.equipamentosOperacionais}</div>
+                                    <div class="stat-label">Equipamentos Operacionais</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card orange">
+                                <div class="stat-icon">${this.icon('wrench')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.equipamentosManutencao}</div>
+                                    <div class="stat-label">Em Manutenção</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card red">
+                                <div class="stat-icon">${this.icon('alertCircle')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.ordensAlta}</div>
+                                    <div class="stat-label">Ordens Prioridade Alta</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card purple">
+                                <div class="stat-icon">${this.icon('fileText')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.ordensAbertas}</div>
+                                    <div class="stat-label">Ordens em Aberto</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card yellow">
+                                <div class="stat-icon">${this.icon('package')}</div>
+                                <div class="stat-content">
+                                    <div class="stat-value">${stats.pecasBaixoEstoque}</div>
+                                    <div class="stat-label">Peças Abaixo do Estoque</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recent-section">
+                            <h2>Ordens de Serviço Recentes</h2>
+                            <div class="table-container">
+                                ${recentOrdens.length > 0 ? `
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Número</th>
+                                                <th>Equipamento</th>
+                                                <th>Tipo</th>
+                                                <th>Prioridade</th>
+                                                <th>Status</th>
+                                                <th>Técnico</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${recentOrdens.map(os => `
+                                                <tr>
+                                                    <td><strong>${os.numero}</strong></td>
+                                                    <td>${os.equipamento}</td>
+                                                    <td><span class="badge badge-${os.tipo.toLowerCase()}">${os.tipo}</span></td>
+                                                    <td><span class="badge badge-${os.prioridade.toLowerCase()}">${os.prioridade}</span></td>
+                                                    <td><span class="badge badge-status-${os.status.toLowerCase().replace(' ', '-')}">${os.status}</span></td>
+                                                    <td>${os.tecnico}</td>
+                                                    <td>
+                                                        <button class="btn-icon" onclick="app.imprimirOS(${JSON.stringify(os).replace(/"/g, '&quot;')})" title="Imprimir">
+                                                            ${this.icon('printer')}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                ` : '<div class="empty-state">Nenhuma ordem de serviço cadastrada</div>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Usar mesmo código de renderização anterior para Equipamentos, Ordens, Peças, Técnicos e Relatórios
+            // (copiar métodos renderEquipamentos, renderOrdensServico, renderPecas, renderTecnicos, renderRelatorios)
+            
+            renderEquipamentos() {
+                const equipamentos = this.state.equipamentos
+                    .filter(e => this.state.filterStatus === 'todos' || e.status === this.state.filterStatus)
+                    .filter(e => e.nome.toLowerCase().includes(this.state.searchTerm.toLowerCase()));
+
+                return `
+                    <div class="content-view">
+                        <div class="view-header">
+                            <h1 class="page-title">Equipamentos</h1>
+                            <button class="btn-primary" onclick="app.abrirModal('equipamento')">
+                                ${this.icon('plus')} Novo Equipamento
+                            </button>
+                        </div>
+
+                        <div class="filters">
+                            <div class="search-box">
+                                ${this.icon('search')}
+                                <input 
+                                    type="text" 
+                                    placeholder="Buscar equipamento..." 
+                                    value="${this.state.searchTerm}"
+                                    onkeyup="app.state.searchTerm = this.value; app.render();"
+                                />
+                            </div>
+                            <select onchange="app.state.filterStatus = this.value; app.render();">
+                                <option value="todos">Todos os Status</option>
+                                <option value="Operacional">Operacional</option>
+                                <option value="Manutenção">Em Manutenção</option>
+                                <option value="Parado">Parado</option>
+                            </select>
+                        </div>
+
+                        <div class="table-container">
+                            ${equipamentos.length > 0 ? `
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Tipo</th>
+                                            <th>Setor</th>
+                                            <th>Status</th>
+                                            <th>Última Manutenção</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${equipamentos.map(equip => `
+                                            <tr>
+                                                <td><strong>${equip.nome}</strong></td>
+                                                <td>${equip.tipo}</td>
+                                                <td>${equip.setor}</td>
+                                                <td>
+                                                    <span class="badge badge-status-${equip.status.toLowerCase()}">
+                                                        ${equip.status}
+                                                    </span>
+                                                </td>
+                                                <td>${new Date(equip.ultimaManutencao).toLocaleDateString('pt-BR')}</td>
+                                                <td>
+                                                    <button class="btn-icon" onclick='app.abrirModal("equipamento", ${JSON.stringify(equip)})' title="Editar">
+                                                        ${this.icon('edit')}
+                                                    </button>
+                                                    <button class="btn-icon btn-danger" onclick="app.excluirEquipamento(${equip.id})" title="Excluir">
+                                                        ${this.icon('trash')}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<div class="empty-state">${this.icon("settings")}<br>Nenhum equipamento encontrado</div>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderOrdensServico() {
+                const ordens = this.state.ordensServico
+                    .filter(o => this.state.filterStatus === 'todos' || o.status === this.state.filterStatus)
+                    .filter(o => o.numero.toLowerCase().includes(this.state.searchTerm.toLowerCase()) || 
+                                o.equipamento.toLowerCase().includes(this.state.searchTerm.toLowerCase()));
+
+                return `
+                    <div class="content-view">
+                        <div class="view-header">
+                            <h1 class="page-title">Ordens de Serviço</h1>
+                            <button class="btn-primary" onclick="app.abrirModal('ordem')">
+                                ${this.icon('plus')} Nova Ordem de Serviço
+                            </button>
+                        </div>
+
+                        <div class="filters">
+                            <div class="search-box">
+                                ${this.icon('search')}
+                                <input 
+                                    type="text" 
+                                    placeholder="Buscar ordem..." 
+                                    value="${this.state.searchTerm}"
+                                    onkeyup="app.state.searchTerm = this.value; app.render();"
+                                />
+                            </div>
+                            <select onchange="app.state.filterStatus = this.value; app.render();">
+                                <option value="todos">Todos os Status</option>
+                                <option value="Agendada">Agendada</option>
+                                <option value="Em Andamento">Em Andamento</option>
+                                <option value="Concluída">Concluída</option>
+                            </select>
+                        </div>
+
+                        <div class="table-container">
+                            ${ordens.length > 0 ? `
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Número</th>
+                                            <th>Equipamento</th>
+                                            <th>Tipo</th>
+                                            <th>Prioridade</th>
+                                            <th>Status</th>
+                                            <th>Técnico</th>
+                                            <th>Data Abertura</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${ordens.map(os => `
+                                            <tr>
+                                                <td><strong>${os.numero}</strong></td>
+                                                <td>${os.equipamento}</td>
+                                                <td><span class="badge badge-${os.tipo.toLowerCase()}">${os.tipo}</span></td>
+                                                <td><span class="badge badge-${os.prioridade.toLowerCase()}">${os.prioridade}</span></td>
+                                                <td><span class="badge badge-status-${os.status.toLowerCase().replace(' ', '-')}">${os.status}</span></td>
+                                                <td>${os.tecnico}</td>
+                                                <td>${new Date(os.dataAbertura).toLocaleDateString('pt-BR')}</td>
+                                                <td>
+                                                    <button class="btn-icon" onclick='app.imprimirOS(${JSON.stringify(os).replace(/"/g, '&quot;')})' title="Imprimir">
+                                                        ${this.icon('printer')}
+                                                    </button>
+                                                    <button class="btn-icon" onclick='app.abrirModal("ordem", ${JSON.stringify(os).replace(/"/g, '&quot;')})' title="Editar">
+                                                        ${this.icon('edit')}
+                                                    </button>
+                                                    <button class="btn-icon btn-danger" onclick="app.excluirOrdemServico(${os.id})" title="Excluir">
+                                                        ${this.icon('trash')}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<div class="empty-state">${this.icon("fileText")}<br>Nenhuma ordem de serviço encontrada</div>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderPecas() {
+                const pecas = this.state.pecas
+                    .filter(p => p.nome.toLowerCase().includes(this.state.searchTerm.toLowerCase()));
+
+                return `
+                    <div class="content-view">
+                        <div class="view-header">
+                            <h1 class="page-title">Peças e Estoque</h1>
+                            <button class="btn-primary" onclick="app.abrirModal('peca')">
+                                ${this.icon('plus')} Nova Peça
+                            </button>
+                        </div>
+
+                        <div class="filters">
+                            <div class="search-box">
+                                ${this.icon('search')}
+                                <input 
+                                    type="text" 
+                                    placeholder="Buscar peça..." 
+                                    value="${this.state.searchTerm}"
+                                    onkeyup="app.state.searchTerm = this.value; app.render();"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            ${pecas.length > 0 ? `
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Categoria</th>
+                                            <th>Quantidade</th>
+                                            <th>Estoque Mínimo</th>
+                                            <th>Localização</th>
+                                            <th>Status</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${pecas.map(peca => `
+                                            <tr>
+                                                <td><strong>${peca.nome}</strong></td>
+                                                <td>${peca.categoria}</td>
+                                                <td>${peca.quantidade}</td>
+                                                <td>${peca.minimo}</td>
+                                                <td>${peca.localizacao}</td>
+                                                <td>
+                                                    ${peca.quantidade < peca.minimo 
+                                                        ? '<span class="badge badge-alert">Baixo Estoque</span>'
+                                                        : '<span class="badge badge-ok">Estoque OK</span>'}
+                                                </td>
+                                                <td>
+                                                    <button class="btn-icon" onclick='app.abrirModal("peca", ${JSON.stringify(peca)})' title="Editar">
+                                                        ${this.icon('edit')}
+                                                    </button>
+                                                    <button class="btn-icon btn-danger" onclick="app.excluirPeca(${peca.id})" title="Excluir">
+                                                        ${this.icon('trash')}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<div class="empty-state">${this.icon("package")}<br>Nenhuma peça encontrada</div>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderTecnicos() {
+                const tecnicos = this.state.tecnicos
+                    .filter(t => t.nome.toLowerCase().includes(this.state.searchTerm.toLowerCase()));
+
+                return `
+                    <div class="content-view">
+                        <div class="view-header">
+                            <h1 class="page-title">Equipe de Técnicos</h1>
+                            <button class="btn-primary" onclick="app.abrirModal('tecnico')">
+                                ${this.icon('plus')} Novo Técnico
+                            </button>
+                        </div>
+
+                        <div class="filters">
+                            <div class="search-box">
+                                ${this.icon('search')}
+                                <input 
+                                    type="text" 
+                                    placeholder="Buscar técnico..." 
+                                    value="${this.state.searchTerm}"
+                                    onkeyup="app.state.searchTerm = this.value; app.render();"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            ${tecnicos.length > 0 ? `
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Especialidade</th>
+                                            <th>Telefone</th>
+                                            <th>Status</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${tecnicos.map(tec => `
+                                            <tr>
+                                                <td><strong>${tec.nome}</strong></td>
+                                                <td>${tec.especialidade}</td>
+                                                <td>${tec.telefone}</td>
+                                                <td>
+                                                    <span class="badge ${tec.status === 'Disponível' ? 'badge-ok' : 'badge-busy'}">
+                                                        ${tec.status}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <button class="btn-icon" onclick='app.abrirModal("tecnico", ${JSON.stringify(tec)})' title="Editar">
+                                                        ${this.icon('edit')}
+                                                    </button>
+                                                    <button class="btn-icon btn-danger" onclick="app.excluirTecnico(${tec.id})" title="Excluir">
+                                                        ${this.icon('trash')}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<div class="empty-state">${this.icon("users")}<br>Nenhum técnico encontrado</div>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderRelatorios() {
+                return `
+                    <div class="content-view">
+                        <h1 class="page-title">Relatórios e Análises</h1>
+                        
+                        <div class="reports-grid">
+                            <div class="report-card">
+                                <h3>Eficiência de Manutenção</h3>
+                                <div class="report-stat">
+                                    <div class="big-number">87%</div>
+                                    <div class="stat-description">Taxa de conclusão no prazo</div>
+                                </div>
+                            </div>
+
+                            <div class="report-card">
+                                <h3>Tempo Médio de Reparo</h3>
+                                <div class="report-stat">
+                                    <div class="big-number">4.5h</div>
+                                    <div class="stat-description">Média geral este mês</div>
+                                </div>
+                            </div>
+
+                            <div class="report-card">
+                                <h3>Custo de Manutenção</h3>
+                                <div class="report-stat">
+                                    <div class="big-number">R$ 12.450</div>
+                                    <div class="stat-description">Total investido este mês</div>
+                                </div>
+                            </div>
+
+                            <div class="report-card">
+                                <h3>Disponibilidade de Equipamentos</h3>
+                                <div class="report-stat">
+                                    <div class="big-number">92%</div>
+                                    <div class="stat-description">Uptime médio</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-section">
+                            <h2>Análise por Tipo de Manutenção</h2>
+                            <div class="chart-placeholder">
+                                <div class="chart-bar" style="height: 60%; background-color: #3b82f6;">
+                                    <span>Preventiva (60%)</span>
+                                </div>
+                                <div class="chart-bar" style="height: 30%; background-color: #f59e0b;">
+                                    <span>Corretiva (30%)</span>
+                                </div>
+                                <div class="chart-bar" style="height: 10%; background-color: #10b981;">
+                                    <span>Preditiva (10%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="export-section">
+                            <h2>Exportar Dados</h2>
+                            <button class="btn-secondary">
+                                ${this.icon('download')} Exportar Relatório Mensal (PDF)
+                            </button>
+                            <button class="btn-secondary">
+                                ${this.icon('download')} Exportar Histórico de Manutenções (Excel)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderModal() {
+                if (!this.state.showModal) return '';
+
+                const item = this.state.editingItem || {};
+                const tipo = this.state.modalType;
+
+                let formFields = '';
+
+                if (tipo === 'equipamento') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome do Equipamento *</label>
+                            <input type="text" id="nome" value="${item.nome || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo *</label>
+                            <select id="tipo" required>
+                                <option value="">Selecione...</option>
+                                <option value="Descaroçadeira" ${item.tipo === 'Descaroçadeira' ? 'selected' : ''}>Descaroçadeira</option>
+                                <option value="Prensa" ${item.tipo === 'Prensa' ? 'selected' : ''}>Prensa</option>
+                                <option value="Limpador" ${item.tipo === 'Limpador' ? 'selected' : ''}>Limpador</option>
+                                <option value="Secador" ${item.tipo === 'Secador' ? 'selected' : ''}>Secador</option>
+                                <option value="Transportador" ${item.tipo === 'Transportador' ? 'selected' : ''}>Transportador</option>
+                                <option value="Outro" ${item.tipo === 'Outro' ? 'selected' : ''}>Outro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Setor *</label>
+                            <input type="text" id="setor" value="${item.setor || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Status *</label>
+                            <select id="status" required>
+                                <option value="">Selecione...</option>
+                                <option value="Operacional" ${item.status === 'Operacional' ? 'selected' : ''}>Operacional</option>
+                                <option value="Manutenção" ${item.status === 'Manutenção' ? 'selected' : ''}>Em Manutenção</option>
+                                <option value="Parado" ${item.status === 'Parado' ? 'selected' : ''}>Parado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Última Manutenção *</label>
+                            <input type="date" id="ultimaManutencao" value="${item.ultimaManutencao || ''}" required />
+                        </div>
+                    `;
+                } else if (tipo === 'ordem') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Número da OS</label>
+                            <input type="text" id="numero" value="${item.numero || `OS-${new Date().getFullYear()}-${String(this.state.ordensServico.length + 1).padStart(3, '0')}`}" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Equipamento *</label>
+                            <select id="equipamento" required>
+                                <option value="">Selecione...</option>
+                                ${this.state.equipamentos.map(e => `<option value="${e.nome}" ${item.equipamento === e.nome ? 'selected' : ''}>${e.nome}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Manutenção *</label>
+                            <select id="tipo" required>
+                                <option value="">Selecione...</option>
+                                <option value="Preventiva" ${item.tipo === 'Preventiva' ? 'selected' : ''}>Preventiva</option>
+                                <option value="Corretiva" ${item.tipo === 'Corretiva' ? 'selected' : ''}>Corretiva</option>
+                                <option value="Preditiva" ${item.tipo === 'Preditiva' ? 'selected' : ''}>Preditiva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Prioridade *</label>
+                            <select id="prioridade" required>
+                                <option value="">Selecione...</option>
+                                <option value="Baixa" ${item.prioridade === 'Baixa' ? 'selected' : ''}>Baixa</option>
+                                <option value="Média" ${item.prioridade === 'Média' ? 'selected' : ''}>Média</option>
+                                <option value="Alta" ${item.prioridade === 'Alta' ? 'selected' : ''}>Alta</option>
+                                <option value="Urgente" ${item.prioridade === 'Urgente' ? 'selected' : ''}>Urgente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status *</label>
+                            <select id="status" required>
+                                <option value="">Selecione...</option>
+                                <option value="Agendada" ${item.status === 'Agendada' ? 'selected' : ''}>Agendada</option>
+                                <option value="Em Andamento" ${item.status === 'Em Andamento' ? 'selected' : ''}>Em Andamento</option>
+                                <option value="Concluída" ${item.status === 'Concluída' ? 'selected' : ''}>Concluída</option>
+                                <option value="Cancelada" ${item.status === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Técnico Responsável *</label>
+                            <select id="tecnico" required>
+                                <option value="">Selecione...</option>
+                                ${this.state.tecnicos.map(t => `<option value="${t.nome}" ${item.tecnico === t.nome ? 'selected' : ''}>${t.nome}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Abertura *</label>
+                            <input type="date" id="dataAbertura" value="${item.dataAbertura || new Date().toISOString().split('T')[0]}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Previsão de Conclusão *</label>
+                            <input type="date" id="previsaoConclusao" value="${item.previsaoConclusao || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição do Problema *</label>
+                            <textarea id="descricao" rows="4" required>${item.descricao || ''}</textarea>
+                        </div>
+                    `;
+                } else if (tipo === 'peca') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome da Peça *</label>
+                            <input type="text" id="nome" value="${item.nome || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria *</label>
+                            <select id="categoria" required>
+                                <option value="">Selecione...</option>
+                                <option value="Rolamentos" ${item.categoria === 'Rolamentos' ? 'selected' : ''}>Rolamentos</option>
+                                <option value="Correias" ${item.categoria === 'Correias' ? 'selected' : ''}>Correias</option>
+                                <option value="Filtros" ${item.categoria === 'Filtros' ? 'selected' : ''}>Filtros</option>
+                                <option value="Lubrificantes" ${item.categoria === 'Lubrificantes' ? 'selected' : ''}>Lubrificantes</option>
+                                <option value="Componentes Elétricos" ${item.categoria === 'Componentes Elétricos' ? 'selected' : ''}>Componentes Elétricos</option>
+                                <option value="Componentes Hidráulicos" ${item.categoria === 'Componentes Hidráulicos' ? 'selected' : ''}>Componentes Hidráulicos</option>
+                                <option value="Outros" ${item.categoria === 'Outros' ? 'selected' : ''}>Outros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantidade em Estoque *</label>
+                            <input type="number" id="quantidade" value="${item.quantidade || ''}" required min="0" />
+                        </div>
+                        <div class="form-group">
+                            <label>Estoque Mínimo *</label>
+                            <input type="number" id="minimo" value="${item.minimo || ''}" required min="0" />
+                        </div>
+                        <div class="form-group">
+                            <label>Localização *</label>
+                            <input type="text" id="localizacao" value="${item.localizacao || ''}" required />
+                        </div>
+                    `;
+                } else if (tipo === 'tecnico') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome Completo *</label>
+                            <input type="text" id="nome" value="${item.nome || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Especialidade *</label>
+                            <select id="especialidade" required>
+                                <option value="">Selecione...</option>
+                                <option value="Mecânica" ${item.especialidade === 'Mecânica' ? 'selected' : ''}>Mecânica</option>
+                                <option value="Elétrica" ${item.especialidade === 'Elétrica' ? 'selected' : ''}>Elétrica</option>
+                                <option value="Hidráulica" ${item.especialidade === 'Hidráulica' ? 'selected' : ''}>Hidráulica</option>
+                                <option value="Pneumática" ${item.especialidade === 'Pneumática' ? 'selected' : ''}>Pneumática</option>
+                                <option value="Instrumentação" ${item.especialidade === 'Instrumentação' ? 'selected' : ''}>Instrumentação</option>
+                                <option value="Geral" ${item.especialidade === 'Geral' ? 'selected' : ''}>Geral</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone *</label>
+                            <input type="tel" id="telefone" value="${item.telefone || ''}" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Status *</label>
+                            <select id="status" required>
+                                <option value="">Selecione...</option>
+                                <option value="Disponível" ${item.status === 'Disponível' ? 'selected' : ''}>Disponível</option>
+                                <option value="Em Serviço" ${item.status === 'Em Serviço' ? 'selected' : ''}>Em Serviço</option>
+                                <option value="Férias" ${item.status === 'Férias' ? 'selected' : ''}>Férias</option>
+                                <option value="Afastado" ${item.status === 'Afastado' ? 'selected' : ''}>Afastado</option>
+                            </select>
+                        </div>
+                    `;
+                }
+
+                const titulo = {
+                    equipamento: 'Equipamento',
+                    ordem: 'Ordem de Serviço',
+                    peca: 'Peça',
+                    tecnico: 'Técnico'
+                };
+
+                return `
+                    <div class="modal-overlay" onclick="app.fecharModal()">
+                        <div class="modal" onclick="event.stopPropagation()">
+                            <div class="modal-header">
+                                <h2>${this.state.editingItem ? 'Editar' : 'Novo'} ${titulo[tipo]}</h2>
+                                <button class="modal-close" onclick="app.fecharModal()">×</button>
+                            </div>
+                            <form onsubmit="app.handleFormSubmit(event)">
+                                ${formFields}
+                                <div class="modal-footer">
+                                    <button type="button" class="btn-secondary" onclick="app.fecharModal()">
+                                        Cancelar
+                                    </button>
+                                    <button type="submit" class="btn-primary">
+                                        ${this.state.editingItem ? 'Atualizar' : 'Salvar'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            handleFormSubmit(e) {
+                e.preventDefault();
+                const form = e.target;
+                const formData = {};
+                
+                const inputs = form.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    if (input.id) {
+                        formData[input.id] = input.value;
+                    }
+                });
+
+                if (this.state.editingItem) {
+                    formData.id = this.state.editingItem.id;
+                }
+
+                const tipo = this.state.modalType;
+                
+                if (tipo === 'equipamento') {
+                    this.state.editingItem ? this.editarEquipamento(formData) : this.adicionarEquipamento(formData);
+                } else if (tipo === 'ordem') {
+                    formData.pecasUtilizadas = [];
+                    this.state.editingItem ? this.editarOrdemServico(formData) : this.adicionarOrdemServico(formData);
+                } else if (tipo === 'peca') {
+                    formData.quantidade = parseInt(formData.quantidade);
+                    formData.minimo = parseInt(formData.minimo);
+                    this.state.editingItem ? this.editarPeca(formData) : this.adicionarPeca(formData);
+                } else if (tipo === 'tecnico') {
+                    this.state.editingItem ? this.editarTecnico(formData) : this.adicionarTecnico(formData);
+                }
+            }
+
+            render() {
+                const app = document.getElementById('root');
+                
+                // Se não está autenticado, mostra login
+                if (!this.state.isAuthenticated) {
+                    app.innerHTML = this.renderLogin();
+                    return;
+                }
+
+                // Se está autenticado, mostra sistema
+                let content = '';
+                
+                if (this.state.isLoading) {
+                    content = '<div class="loading">Carregando dados...</div>';
+                } else {
+                    switch (this.state.activeTab) {
+                        case 'dashboard':
+                            content = this.renderDashboard();
+                            break;
+                        case 'equipamentos':
+                            content = this.renderEquipamentos();
+                            break;
+                        case 'ordens':
+                            content = this.renderOrdensServico();
+                            break;
+                        case 'pecas':
+                            content = this.renderPecas();
+                            break;
+                        case 'tecnicos':
+                            content = this.renderTecnicos();
+                            break;
+                        case 'relatorios':
+                            content = this.renderRelatorios();
+                            break;
+                    }
+                }
+
+                app.innerHTML = `
+                    <div class="app">
+                        <aside class="sidebar">
+                            <div class="logo">
+                                ${this.icon('activity')}
+                                <span>Manutenção<br/>Algodoeira</span>
+                            </div>
+
+                            <div class="user-info">
+                                <div class="user-name">${this.state.currentUser.nome}</div>
+                                <span class="user-role">${this.state.currentUser.nivel}</span>
+                            </div>
+
+                            <button class="btn-logout" onclick="app.logout()">
+                                ${this.icon('logOut')} Sair
+                            </button>
+                            
+                            <div class="sync-status">
+                                <div class="sync-indicator"></div>
+                                <span>Sincronizado</span>
+                            </div>
+                            
+                            <nav class="nav-menu">
+                                <button class="nav-item ${this.state.activeTab === 'dashboard' ? 'active' : ''}" onclick="app.mudarTab('dashboard')">
+                                    ${this.icon('barChart')}
+                                    <span>Dashboard</span>
+                                </button>
+                                
+                                <button class="nav-item ${this.state.activeTab === 'equipamentos' ? 'active' : ''}" onclick="app.mudarTab('equipamentos')">
+                                    ${this.icon('settings')}
+                                    <span>Equipamentos</span>
+                                </button>
+                                
+                                <button class="nav-item ${this.state.activeTab === 'ordens' ? 'active' : ''}" onclick="app.mudarTab('ordens')">
+                                    ${this.icon('fileText')}
+                                    <span>Ordens de Serviço</span>
+                                </button>
+                                
+                                <button class="nav-item ${this.state.activeTab === 'pecas' ? 'active' : ''}" onclick="app.mudarTab('pecas')">
+                                    ${this.icon('package')}
+                                    <span>Peças e Estoque</span>
+                                </button>
+                                
+                                <button class="nav-item ${this.state.activeTab === 'tecnicos' ? 'active' : ''}" onclick="app.mudarTab('tecnicos')">
+                                    ${this.icon('users')}
+                                    <span>Equipe</span>
+                                </button>
+                                
+                                <button class="nav-item ${this.state.activeTab === 'relatorios' ? 'active' : ''}" onclick="app.mudarTab('relatorios')">
+                                    ${this.icon('trendingUp')}
+                                    <span>Relatórios</span>
+                                </button>
+                            </nav>
+                        </aside>
+
+                        <main class="main-content">
+                            ${content}
+                        </main>
+
+                        ${this.renderModal()}
+                    </div>
+                `;
+            }
+        }
+
+        // Inicializar aplicação
+        const app = new SistemaManutencao();
+    </script>
+</body>
+</html>
